@@ -65,12 +65,20 @@ class MLService:
         X_train_scaled = scaler.fit_transform(X_train)
         X_test_scaled = scaler.transform(X_test)
         
+        comparison_rows = []
         if algorithm == 'auto':
-            # Use LazyPredict for automatic model selection
+            # LazyPredict evaluates candidate classifiers on the same holdout split.
             clf = LazyClassifier(verbose=0, ignore_warnings=True, custom_metric=None)
             models, predictions = clf.fit(X_train_scaled, X_test_scaled, y_train, y_test)
-            
-            # Get best model
+
+            # Preserve the top eight candidate scores for the results dashboard.
+            for model_name, row in models.head(8).iterrows():
+                comparison_row = {'model': str(model_name)}
+                for metric_name, value in row.items():
+                    if pd.notna(value):
+                        comparison_row[str(metric_name).lower().replace(' ', '_')] = float(value)
+                comparison_rows.append(comparison_row)
+
             best_model_name = models.index[0]
             best_model = clf.models[best_model_name]
             
@@ -116,6 +124,17 @@ class MLService:
         # Classification report
         report = classification_report(y_test, y_pred, output_dict=True)
         metrics['classification_report'] = report
+
+        if algorithm != 'auto':
+            comparison_rows = [{
+                'model': best_model.__class__.__name__,
+                'accuracy': float(metrics['accuracy']),
+                'precision': float(metrics['precision']),
+                'recall': float(metrics['recall']),
+                'f1_score': float(metrics['f1_score']),
+                **({'roc_auc': float(metrics['roc_auc'])} if 'roc_auc' in metrics else {})
+            }]
+        metrics['model_comparison'] = comparison_rows
         
         return {
             'model': best_model,
@@ -139,12 +158,20 @@ class MLService:
         X_train_scaled = scaler.fit_transform(X_train)
         X_test_scaled = scaler.transform(X_test)
         
+        comparison_rows = []
         if algorithm == 'auto':
-            # Use LazyPredict for automatic model selection
+            # LazyPredict evaluates candidate regressors on the same holdout split.
             reg = LazyRegressor(verbose=0, ignore_warnings=True, custom_metric=None)
             models, predictions = reg.fit(X_train_scaled, X_test_scaled, y_train, y_test)
-            
-            # Get best model
+
+            # Preserve the top eight candidate scores for the results dashboard.
+            for model_name, row in models.head(8).iterrows():
+                comparison_row = {'model': str(model_name)}
+                for metric_name, value in row.items():
+                    if pd.notna(value):
+                        comparison_row[str(metric_name).lower().replace(' ', '_')] = float(value)
+                comparison_rows.append(comparison_row)
+
             best_model_name = models.index[0]
             best_model = reg.models[best_model_name]
             
@@ -177,6 +204,16 @@ class MLService:
             'mae': mean_absolute_error(y_test, y_pred),
             'r2_score': r2_score(y_test, y_pred)
         }
+
+        if algorithm != 'auto':
+            comparison_rows = [{
+                'model': best_model.__class__.__name__,
+                'r2_score': float(metrics['r2_score']),
+                'rmse': float(metrics['rmse']),
+                'mae': float(metrics['mae']),
+                'mse': float(metrics['mse'])
+            }]
+        metrics['model_comparison'] = comparison_rows
         
         return {
             'model': best_model,
