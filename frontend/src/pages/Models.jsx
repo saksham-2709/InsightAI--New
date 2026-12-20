@@ -292,11 +292,19 @@ const Models = () => {
                   className="input-field"
                   required
                 >
-                  <option value="auto">Auto (Best Model)</option>
+                  <option value="auto">Auto (Compare Models)</option>
                   <option value="random_forest">Random Forest</option>
-                  <option value="logistic_regression">Logistic Regression</option>
-                  <option value="linear_regression">Linear Regression</option>
-                  <option value="svm">Support Vector Machine</option>
+                  {taskType === 'classification' ? (
+                    <>
+                      <option value="logistic_regression">Logistic Regression</option>
+                      <option value="svm">Support Vector Machine</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="linear_regression">Linear Regression</option>
+                      <option value="svr">Support Vector Regressor</option>
+                    </>
+                  )}
                 </select>
               </div>
 
