@@ -127,7 +127,7 @@ class MLService:
 
         if algorithm != 'auto':
             comparison_rows = [{
-                'model': best_model.__class__.__name__,
+                'model': algorithm,
                 'accuracy': float(metrics['accuracy']),
                 'precision': float(metrics['precision']),
                 'recall': float(metrics['recall']),
