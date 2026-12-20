@@ -236,7 +236,7 @@ const ModelResults = () => {
       {/* Tabs */}
       <div className="border-b border-gray-200 dark:border-gray-700">
         <nav className="-mb-px flex space-x-8">
-          {['overview', 'insights', 'charts', 'details'].map((tab) => (
+          {['overview', 'comparison', 'insights', 'charts', 'details'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -304,6 +304,57 @@ const ModelResults = () => {
                 })}
               </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === 'comparison' && (
+          <div className="card p-6">
+            <div className="mb-4">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+                Model Comparison
+              </h3>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {model.task_type === 'classification'
+                  ? 'Candidate classifiers evaluated on the same holdout split. Auto mode is ranked by LazyPredict.'
+                  : model.task_type === 'regression'
+                    ? 'Candidate regressors evaluated on the same holdout split. Auto mode is ranked by LazyPredict.'
+                    : 'Model comparison is not available for clustering.'}
+              </p>
+            </div>
+            {metrics.model_comparison?.length ? (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                  <thead>
+                    <tr>
+                      {Object.keys(metrics.model_comparison[0]).map((column) => (
+                        <th key={column} className="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300 capitalize whitespace-nowrap">
+                          {column.replace(/_/g, ' ')}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                    {metrics.model_comparison.map((row, index) => (
+                      <tr
+                        key={row.model || index}
+                        className={row.model === model.algorithm ? 'bg-primary-50 dark:bg-primary-900/20 font-semibold' : ''}
+                      >
+                        {Object.entries(row).map(([column, value]) => (
+                          <td key={column} className="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                            {typeof value === 'number' ? value.toFixed(4) : value}
+                            {column === 'model' && row.model === model.algorithm ? ' (selected)' : ''}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                No comparison data is stored for this run. Run the model again with Auto selected to compare candidate algorithms.
+              </p>
+            )}
           </div>
         )}
 
